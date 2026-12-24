@@ -88,8 +88,11 @@ class Samvaad:
             raise ApiError(r.status_code if r.is_error else 502, f"Sarvam Voice Agents: {_reason(data) or f'error {r.status_code}'}", data)
         return data
 
-    async def place_call(self, phone: str, variables: dict) -> str:
+    async def place_call(self, phone: str, variables: dict, language: str, opening: str = "") -> str:
+        """language is Sarvam's name for it, such as Hindi. Without an opening
+        line, the agent uses the greeting saved in Samvaad."""
         s = self.settings
+        overrides = {"initial_language_name": language, **({"initial_bot_message": opening} if opening else {})}
         if not s["SARVAM_AGENT_VERSION"].isdigit():
             raise ApiError(400, "SARVAM_AGENT_VERSION in .env must be a whole number, such as 1.")
         r = await self._request("POST", f"/outbounds/v1/orgs/{s['SARVAM_ORG_ID']}/workspaces/{s['SARVAM_WORKSPACE_ID']}/outbounds", json={
@@ -97,7 +100,7 @@ class Samvaad:
                 "app_id": s["SARVAM_AGENT_ID"], "app_version": int(s["SARVAM_AGENT_VERSION"]),
                 "connection_config": {"connection_id": s["SARVAM_CONNECTION_ID"],
                                       "agent_phone_number": s["SARVAM_AGENT_PHONE"]},
-                "agent_variables": variables,
+                "agent_variables": variables, "app_overrides": overrides,
             },
             "user_config": {"user_phone_number": phone},
         })

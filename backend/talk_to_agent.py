@@ -18,7 +18,7 @@ from pydantic import SecretStr
 from sarvam_conv_ai_sdk import AsyncDefaultAudioInterface, AsyncSamvaadAgent, InteractionConfig, InteractionType, Role
 from sarvam_conv_ai_sdk.messages.types import UserIdentifierType
 
-from app.agent import on_start_variables
+from app.agent import call_language, on_start_variables
 from app.samvaad import MIC_TEST_USER, slot_at
 from app.store import Store
 
@@ -45,7 +45,7 @@ async def main() -> None:
             org_id=env["SARVAM_ORG_ID"], workspace_id=env["SARVAM_WORKSPACE_ID"], app_id=env["SARVAM_AGENT_ID"],
             version=int(version) if version else None,  # None: the latest committed version
             user_identifier_type=UserIdentifierType.CUSTOM, user_identifier=MIC_TEST_USER,
-            interaction_type=InteractionType.CALL, sample_rate=16000,
+            interaction_type=InteractionType.CALL, sample_rate=16000, initial_language_name=call_language(state)[1],
             # The same values a real call gets. The agent fills in the rest itself.
             agent_variables=on_start_variables(state, slot_at(datetime.now(timezone.utc))),
         ),

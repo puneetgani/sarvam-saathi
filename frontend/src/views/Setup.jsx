@@ -135,6 +135,7 @@ function Language() {
       <LanguageSelect path="language.code" label={`Language I speak with ${parentCall(s)}`} />
       <div><label htmlFor="pace">Speech speed <span className="muted">{Number(s.language.pace).toFixed(2)}x</span></label><input id="pace" type="range" min="0.5" max="1.5" step="0.05" value={s.language.pace} onChange={(e) => set('language.pace', Number(e.target.value))} /><span className="small muted">Slower than 1x is easier for many older listeners.</span></div>
     </div>
+    <p className="note">Calls you start from this app use this language. Speed and voice on real calls are set in Samvaad, on the agent's Speakers & voice page. Here they only change what you hear in the app.</p>
     <label>Whose voice should I use?</label>
     <Chips path="language.voiceMode" label="Voice" options={[['clone', 'My own cloned voice'], ['stock', 'A Sarvam voice']]} />
     {s.language.voiceMode === 'stock'

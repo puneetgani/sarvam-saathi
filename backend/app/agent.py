@@ -241,6 +241,12 @@ def keep_safety(polished: dict, original_instruction: str, original_greeting: st
     return out
 
 
+def call_language(s: dict) -> tuple[str, str]:
+    """The language picked in Setup, as a code and as Samvaad's name for it."""
+    code = (s.get("language") or {}).get("code") or "hi-IN"
+    return code, lang_name(code).split(" (")[0]
+
+
 def on_start_variables(s: dict, slot: str) -> dict:
     """Values returned by the on-start hook for one call."""
     meds = confirmed_meds(s)

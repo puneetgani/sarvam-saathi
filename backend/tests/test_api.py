@@ -137,6 +137,7 @@ def test_call_is_placed_by_sarvam_once(client, monkeypatch):
     seen = calling(monkeypatch, lambda r: httpx.Response(200, json={"attempt_id": "a1"}))
     assert client.post("/api/call").json() == {"ok": True, "attemptId": "a1"}
     assert client.post("/api/call").status_code == 409
+    seen = [r for r in seen if r.url.path != "/translate"]
     assert len(seen) == 1
     assert str(seen[0].url) == "https://apps.sarvam.ai/api/outbounds/v1/orgs/org/workspaces/ws/outbounds"
     assert seen[0].headers["x-api-key"] == "agents-key"
@@ -145,6 +146,24 @@ def test_call_is_placed_by_sarvam_once(client, monkeypatch):
     assert body["app_config"]["app_version"] == 2
     assert body["app_config"]["connection_config"] == {"connection_id": "conn", "agent_phone_number": "+918012345678"}
     assert body["app_config"]["agent_variables"]["family_message"] == "Hello Ma"
+
+
+@pytest.mark.parametrize("code, translates, expected", [
+    ("ta-IN", True, {"initial_language_name": "Tamil", "initial_bot_message": "ta-IN:Hi Ma ta-IN:I am Saathi, an AI assistant that Puneet set up to check on you."}),
+    ("ta-IN", False, {"initial_language_name": "Tamil"}),
+    ("en-IN", False, {"initial_language_name": "English", "initial_bot_message": "Hi Ma I am Saathi, an AI assistant that Puneet set up to check on you."}),
+])
+def test_call_uses_the_language_from_setup(client, monkeypatch, code, translates, expected):
+    def answer(request):
+        if request.url.path != "/translate":
+            return httpx.Response(200, json={"attempt_id": "a1"})
+        body = json.loads(request.content)
+        return httpx.Response(200, json={"translated_text": f"{code}:{body['input']}"}) if translates else httpx.Response(500)
+
+    client.put("/api/state", json={**REAL, "me": {"name": "Puneet"}, "language": {"code": code}, "style": {"greeting": "Hi Ma"}})
+    seen = calling(monkeypatch, answer)
+    assert client.post("/api/call").status_code == 200
+    assert json.loads(seen[-1].content)["app_config"]["app_overrides"] == expected
 
 
 def test_refused_call_can_be_tried_again(client, monkeypatch):

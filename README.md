@@ -70,7 +70,7 @@ Real calls are placed by Sarvam, from the agent you create in [Samvaad](https://
 
 **Try it first:** `cd backend && .venv-talk/bin/python talk_to_agent.py` lets you talk to the agent through your microphone, without a phone number. Setup is at the top of that file.
 
-**Call now:** the "Ask Saathi to call" button on Home and News from home asks Sarvam to ring the parent straight away, with the medicines due, your queued messages and the last summary. **Scheduled calls:** start a campaign for the agent in Samvaad; the app does not start scheduled calls itself.
+**Call now:** the "Ask Saathi to call" button on Home and News from home asks Sarvam to ring the parent straight away, with the medicines due, your queued messages and the last summary. The call opens in the language picked in Setup; speed and voice are set in Samvaad. **Scheduled calls:** start a campaign for the agent in Samvaad; the app does not start scheduled calls itself.
 
 **Results:** the server asks Sarvam for finished calls every minute while it runs, looking back up to three days, so both kinds of call show up without a public address.
 

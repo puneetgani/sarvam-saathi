@@ -21,8 +21,8 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .agent import (SAMPLE_RED_FLAG_PAYLOAD, apply_call_end, build_agent_config, flatten_payload, keep_safety,
-                    now_iso, on_start_variables, process_call_end)
+from .agent import (SAMPLE_RED_FLAG_PAYLOAD, apply_call_end, build_agent_config, call_language, flatten_payload,
+                    keep_safety, now_iso, on_start_variables, process_call_end)
 from .samvaad import Samvaad, call_from_attempt, is_final, parse_time, slot_at, to_e164, to_iso, will_retry
 from .sarvam import EXTRACT, SUMMARISE, ApiError, Sarvam
 from .store import Store, merge_state
@@ -305,6 +305,30 @@ async def record_call(payload: dict) -> dict:
     return {"ok": True, **out}
 
 
+async def opening_line(state: dict, code: str, api: Sarvam) -> str:
+    """The family's hello and the AI disclosure, in the language of the call.
+    Empty if it can't be translated: the call then opens with Samvaad's greeting."""
+    hello = str((state.get("style") or {}).get("greeting") or "").strip()
+    bot = (state.get("purpose") or {}).get("botName") or "Saathi"
+    owner = (state.get("me") or {}).get("name") or "your family"
+    disclosure = f"I am {bot}, an AI assistant that {owner} set up to check on you."
+
+    async def translate(text: str, source: str) -> str:
+        try:
+            return await api.translate(text, source, code, "formal")  # respectful: a parent is listening
+        except Exception as e:  # noqa: BLE001 - the call matters more than its first line
+            log.error("Could not translate the opening line: %s", e)
+            return ""
+
+    if code != "en-IN":
+        disclosure = await translate(disclosure, "en-IN")
+    if not disclosure:
+        return ""
+    if hello:
+        hello = await translate(hello, "auto") or hello  # refused when it is already in that language
+    return f"{hello} {disclosure}".strip()
+
+
 @app.post("/api/call")
 async def call_parent() -> dict:
     """Asks Sarvam to phone the parent now. The result arrives through sync_calls."""
@@ -318,7 +342,9 @@ async def call_parent() -> dict:
         raise ApiError(409, "A call was placed less than a minute ago. Wait a little before calling again.")
     app.state.last_call = time.monotonic()
     try:
-        attempt = await line.place_call(phone, on_start_variables(state, current_slot()))
+        code, language = call_language(state)
+        opening = await opening_line(state, code, Sarvam(app.state.http, env("SARVAM_API_KEY")))
+        attempt = await line.place_call(phone, on_start_variables(state, current_slot()), language, opening)
     except ApiError as e:
         if e.status != 504:  # after a timeout, the phone may still be ringing
             app.state.last_call = None
