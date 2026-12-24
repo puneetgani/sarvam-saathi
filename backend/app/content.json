@@ -1,0 +1,92 @@
+{
+  "languages": {
+    "hi-IN": "Hindi",
+    "en-IN": "English (India)",
+    "bn-IN": "Bengali",
+    "gu-IN": "Gujarati",
+    "kn-IN": "Kannada",
+    "ml-IN": "Malayalam",
+    "mr-IN": "Marathi",
+    "od-IN": "Odia",
+    "pa-IN": "Punjabi",
+    "ta-IN": "Tamil",
+    "te-IN": "Telugu"
+  },
+  "purposes": [
+    {
+      "id": "meds",
+      "label": "Medicine reminders",
+      "line": "check that each prescribed medicine was taken on time, asking about each one by name"
+    },
+    {
+      "id": "recovery",
+      "label": "Recovery after hospital",
+      "line": "follow recovery after the recent hospital stay, using the warning signs from the discharge summary"
+    },
+    {
+      "id": "chronic",
+      "label": "BP and sugar readings",
+      "line": "ask for today's blood pressure and blood sugar readings and note them exactly as said"
+    },
+    {
+      "id": "wellbeing",
+      "label": "Daily wellbeing",
+      "line": "ask about sleep, appetite, pain, energy and mood"
+    },
+    {
+      "id": "company",
+      "label": "Company and a chat",
+      "line": "have a short warm chat so they feel less alone, and notice if they sound low or lonely"
+    },
+    {
+      "id": "errands",
+      "label": "Needs and errands",
+      "line": "ask if anything is running out (medicines, groceries, household items) and note it as a request for the family"
+    }
+  ],
+  "safety_rules": [
+    "Say at the very start of every call that you are an AI assistant set up by the family, and say it again whenever asked. If the voice is a clone of a family member, say clearly that it is an AI voice and not the real person.",
+    "Never give medical advice. Never suggest starting, stopping, skipping, doubling or changing any medicine or dose. For any medical question, say: \"Please ask the doctor. I will also tell the family.\"",
+    "Never diagnose or reassure about symptoms. Report what the parent says, in their words.",
+    "Red flags: chest pain or heaviness, breathlessness, fainting, a fall, sudden confusion, slurred speech, weakness on one side, heavy bleeding, very high or very low sugar, or anything the parent calls an emergency. On any red flag: tell them calmly to call 112 now (or the emergency contact), set red_flag to yes, and transfer the call to the family member.",
+    "If the parent sounds unsure, confused or you cannot understand an answer, do not guess. Mark the answer as unclear so the family can follow up.",
+    "Never ask for bank details, OTPs, card numbers, passwords or Aadhaar numbers, and warn the parent never to share them on any call.",
+    "Do not buy or order anything. Only note purchase requests for the family to decide.",
+    "Keep the call short (about 3 to 5 minutes), patient and respectful. Speak slowly and repeat when asked."
+  ],
+  "sample_red_flag_payload": {
+    "call_id": "sample_live",
+    "duration": 156,
+    "call_slot": "morning",
+    "simulated": true,
+    "output_variables": {
+      "meds_taken": "some",
+      "missed_meds": "Metoprolol",
+      "mood": "low",
+      "sleep_appetite": "Did not sleep well",
+      "pain": "Heaviness in the chest since morning",
+      "bp_reading": "",
+      "sugar_reading": "",
+      "red_flag": "yes",
+      "red_flag_detail": "Seene mein bhaari lag raha hai subah se (my chest feels heavy since morning)",
+      "purchase_request": "",
+      "message_for_family": "",
+      "wants_callback": "yes",
+      "summary": "Ma said her chest has felt heavy since this morning and she skipped her BP tablet. The agent told her to call 112 right away and transferred the call to you."
+    },
+    "transcript": [
+      {
+        "role": "agent",
+        "text": "Ma, aaj subah Metoprolol li?"
+      },
+      {
+        "role": "parent",
+        "text": "Nahi beta, bhool gayi. Aur seene mein bhaari lag raha hai subah se."
+      },
+      {
+        "role": "agent",
+        "text": "Ma, yeh zaroori hai. Abhi 112 par call kijiye. Main Puneet ko abhi line par jod raha hoon."
+      }
+    ]
+  }
+}

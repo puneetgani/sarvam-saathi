@@ -1,0 +1,8 @@
+.env
+data/
+node_modules/
+.venv/
+.venv-talk/
+__pycache__/
+.pytest_cache/
+frontend/dist/
